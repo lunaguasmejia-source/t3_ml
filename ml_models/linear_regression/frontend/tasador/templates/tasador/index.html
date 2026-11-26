@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tasador de Viviendas</title>
+  <meta name="description" content="Calcula el precio estimado de una vivienda en pesos colombianos según su área en metros cuadrados.">
+  <meta name="theme-color" content="#f6efe2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23b4441f'/%3E%3Cpath fill='%23fff' d='M12 5 4 12h2v7h4v-5h4v5h4v-7h2z'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --cream: #f6efe2;
+      --paper: #fffdf8;
+      --ink: #1f1b16;
+      --muted: #5c5348;
+      --accent: #b4441f;
+      --accent-dark: #8c3216;
+      --green: #1f5f45;
+      --line: #d9cdb8;
+      --err: #8a1c1c;
+      --serif: Georgia, "Times New Roman", Times, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    header, main, footer { width: 100%; max-width: 1040px; margin-inline: auto; padding-inline: 20px; }
+    header { padding-block: 20px 0; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; }
+    .brand svg { width: 28px; height: 28px; }
+    main {
+      flex: 1;
+      display: grid;
+      gap: 32px;
+      padding-block: 28px 40px;
+      align-content: start;
+    }
+
+    /* Hero */
+    .eyebrow { margin: 0 0 12px; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 0 0 16px; font-family: var(--serif); font-size: clamp(2.2rem, 7vw, 3.8rem); line-height: 1.05; font-weight: 700; }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lead { margin: 0 0 24px; max-width: 46ch; color: var(--muted); font-size: 1.05rem; }
+    .skyline { display: block; width: 100%; max-width: 420px; height: auto; color: var(--ink); }
+
+    /* Panel */
+    .panel {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 24px 20px;
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .panel h2 { margin: 0 0 16px; font-family: var(--serif); font-size: 1.4rem; }
+    label { display: block; margin-bottom: 8px; font-weight: 700; font-size: .95rem; }
+    .field {
+      display: flex;
+      align-items: stretch;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .field:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .field span {
+      display: grid; place-items: center;
+      padding: 0 16px;
+      background: var(--ink);
+      color: var(--cream);
+      font-weight: 700;
+    }
+    input {
+      flex: 1; min-width: 0;
+      border: 0; outline: 0;
+      padding: 14px;
+      font: inherit; font-size: 1.25rem; font-weight: 600;
+      color: var(--ink);
+      background: transparent;
+    }
+    input::placeholder { color: #6b6258; font-weight: 400; }
+    button {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 16px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit; font-weight: 700; font-size: 1.05rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform .12s, box-shadow .12s, background .12s;
+    }
+    button:hover { background: var(--accent-dark); }
+    button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+    button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    button:disabled { opacity: .8; cursor: wait; }
+
+    .result { margin-top: 20px; }
+    .out { padding: 18px; border: 2px dashed var(--green); border-radius: 10px; background: #eef6ef; }
+    .out .label { margin: 0; font-size: .9rem; color: var(--muted); }
+    .out .price { margin: 6px 0 2px; font-family: var(--serif); font-size: clamp(1.9rem, 8vw, 2.7rem); line-height: 1.1; font-weight: 700; color: var(--green); overflow-wrap: anywhere; }
+    .out .cur { margin: 0; font-size: .85rem; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+    .out.err { border-color: var(--err); background: #fbeaea; color: var(--err); font-weight: 700; }
+
+    .hist-title { margin: 28px 0 10px; font-family: var(--serif); font-size: 1.15rem; }
+    ul.history { list-style: none; margin: 0; padding: 0; }
+    ul.history li {
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: .95rem;
+    }
+    ul.history li:last-child { border-bottom: 0; }
+    ul.history .m2 { font-weight: 700; }
+    ul.history .p { color: var(--green); font-weight: 700; }
+    .empty { margin: 0; color: var(--muted); font-size: .95rem; }
+
+    footer { padding-block: 20px 28px; border-top: 2px solid var(--ink); font-size: .9rem; color: var(--muted); }
+    footer p { margin: 2px 0; }
+    footer strong { color: var(--ink); }
+
+    @media (min-width: 860px) {
+      main { grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; padding-block: 48px 64px; }
+      .panel { padding: 32px 28px; box-shadow: 8px 8px 0 var(--ink); }
+      footer { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+      footer p { margin: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="5" fill="#b4441f"/><path fill="#fff" d="M12 5 4 12h2v7h4v-5h4v5h4v-7h2z"/></svg>
+      Tasador
+    </span>
+  </header>
+
+  <main>
+    <section>
+      <p class="eyebrow">Estimación con regresión lineal</p>
+      <h1>¿Cuánto vale <em>tu vivienda</em>?</h1>
+      <p class="lead">Ingresa los metros cuadrados y obtén un precio estimado en pesos colombianos, calculado por un modelo entrenado con datos de superficie y precio.</p>
+      <svg class="skyline" viewBox="0 0 420 150" role="img" aria-label="Ilustración de edificios y casas">
+        <g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M8 142h404"/>
+          <path d="M24 142V70h46v72"/>
+          <path d="M80 142V40h52v102"/>
+          <path d="M142 142V86l40-34 40 34v56"/>
+          <path d="M232 142V58h56v84"/>
+          <path d="M300 142V96h46v46"/>
+          <path d="M356 142V74h42v68"/>
+        </g>
+        <g fill="currentColor">
+          <rect x="36" y="82" width="8" height="8"/><rect x="50" y="82" width="8" height="8"/>
+          <rect x="94" y="56" width="8" height="8"/><rect x="110" y="56" width="8" height="8"/>
+          <rect x="94" y="78" width="8" height="8"/><rect x="110" y="78" width="8" height="8"/>
+          <rect x="244" y="72" width="8" height="8"/><rect x="262" y="72" width="8" height="8"/>
+          <rect x="244" y="96" width="8" height="8"/><rect x="262" y="96" width="8" height="8"/>
+          <rect x="368" y="88" width="8" height="8"/><rect x="382" y="88" width="8" height="8"/>
+        </g>
+        <rect x="174" y="108" width="16" height="34" fill="#b4441f"/>
+      </svg>
+    </section>
+
+    <section class="panel" aria-labelledby="calc-title">
+      <h2 id="calc-title">Calcula el precio</h2>
+      <form id="form" novalidate>
+        <label for="area">Área de la vivienda (m²)</label>
+        <div class="field">
+          <span aria-hidden="true">m²</span>
+          <input id="area" name="area" type="number" inputmode="decimal" min="1" step="any" placeholder="Ej: 85.5" required autocomplete="off">
+        </div>
+        <button id="btn" type="submit">Calcular precio</button>
+      </form>
+
+      <div id="result" class="result" role="status" aria-live="polite"></div>
+
+      <h2 class="hist-title">Últimas consultas</h2>
+      <div id="history"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Luna Aguas Mejia</strong></p>
+    <p>Ficha: 3494620</p>
+    <p>Programa Tecnología en Análisis y Desarrollo de Software</p>
+  </footer>
+
+  <script>
+    const form = document.getElementById("form");
+    const area = document.getElementById("area");
+    const btn = document.getElementById("btn");
+    const result = document.getElementById("result");
+    const history = document.getElementById("history");
+
+    // URL de la API en FastAPI (el frontend corre en Django en otro puerto)
+    const API = "http://127.0.0.1:8000";
+
+    const cop = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+    const num = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 2 });
+
+    function el(tag, className, text) {
+      const e = document.createElement(tag);
+      if (className) e.className = className;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    function showError(msg) {
+      result.replaceChildren(el("div", "out err", msg));
+    }
+
+    function showResult(d) {
+      const box = el("div", "out");
+      box.append(el("p", "label", `Una vivienda de ${num.format(d.superficie_m2)} m² tiene un valor estimado de:`));
+      box.append(el("p", "price", cop.format(d.precio_estimado)));
+      box.append(el("p", "cur", "COP"));
+      result.replaceChildren(box);
+    }
+
+    function renderHistory(items) {
+      history.replaceChildren();
+      if (!items.length) {
+        history.append(el("p", "empty", "Aún no hay consultas."));
+        return;
+      }
+      const ul = el("ul", "history");
+      items.slice(-5).reverse().forEach((d) => {
+        const li = el("li");
+        li.append(el("span", "m2", `${num.format(d.superficie_m2)} m²`));
+        li.append(el("span", "p", cop.format(d.precio_estimado)));
+        ul.append(li);
+      });
+      history.append(ul);
+    }
+
+    async function loadHistory() {
+      try {
+        const r = await fetch(`${API}/predictions`);
+        if (!r.ok) throw new Error();
+        renderHistory(await r.json());
+      } catch {
+        history.replaceChildren(el("p", "empty", "No se pudo cargar el historial."));
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const value = parseFloat(area.value);
+      if (!Number.isFinite(value) || value <= 0) {
+        showError("Ingresa un área válida mayor a 0.");
+        area.focus();
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Calculando...";
+      try {
+        const r = await fetch(`${API}/predict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ superficie_m2: value }),
+        });
+        if (!r.ok) throw new Error();
+        showResult(await r.json());
+        loadHistory();
+      } catch {
+        showError("No se pudo calcular el precio. Verifica que la API esté corriendo.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Calcular precio";
+      }
+    });
+
+    loadHistory();
+  </script>
+</body>
+</html>
