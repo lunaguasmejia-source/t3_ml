@@ -70,8 +70,14 @@ async function detect(source, sw, sh) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ image: c.toDataURL("image/jpeg", 0.85) })
   });
-  if (!res.ok) throw new Error((await res.json()).detail || res.status);
-  return res.json(); // coordenadas relativas al tamaño reducido (width/height)
+  const raw = await res.text();
+  let data = null;
+  try { data = JSON.parse(raw); } catch (_) {}
+  if (!res.ok || !data) {
+    const msg = (data && data.detail) || raw.slice(0, 160) || "sin respuesta";
+    throw new Error("HTTP " + res.status + " - " + msg);
+  }
+  return data; // coordenadas relativas al tamaño reducido (width/height)
 }
 
 function draw(overlay, data) {
