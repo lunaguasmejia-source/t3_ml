@@ -36,6 +36,8 @@ Repositorio con varios proyectos de Machine Learning desarrollados durante el pr
 | ⚙️ Backend del tasador (FastAPI) | [t3ml-production-eb3f089d.up.railway.app](https://t3ml-production-eb3f089d.up.railway.app/) |
 | 🖥️ Frontend del tasador (Django) | [radiant-curiosity-production-f8392abf.up.railway.app](https://radiant-curiosity-production-f8392abf.up.railway.app/) |
 | 📚 Documentación de la API (Swagger) | [/docs](https://t3ml-production-eb3f089d.up.railway.app/docs) |
+| 👁️ Detector de rostros (Computer Vision) | [t3-ml-kappa.vercel.app](https://t3-ml-kappa.vercel.app/) |
+| 🩺 Diagnóstico Clínico IA (Random Forest, Streamlit) | [t3mlfastapi.streamlit.app](https://t3mlfastapi.streamlit.app/) |
 
 ---
 
